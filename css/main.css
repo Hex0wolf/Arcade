@@ -1,0 +1,319 @@
+        body {
+            margin: 0;
+            background-color: #111;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: 'Courier New', Courier, monospace;
+            overflow: hidden;
+            color: white;
+            user-select: none;
+        }
+
+        #gameContainer {
+            position: relative;
+            box-shadow: 0 0 50px rgba(0,0,0,0.8);
+            width: 800px;
+            height: 400px;
+        }
+
+        .info-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 30px;
+            height: 30px;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            font-weight: bold;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .info-btn:hover {
+            background: #fff;
+            color: #000;
+        }
+
+        canvas {
+            background: #050505;
+            border: 2px solid #333;
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        #ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none; /* Allow clicks to pass through to canvas when UI is hidden */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        
+        /* Enable pointer events for buttons */
+        #ui-layer button, #ui-layer .interactive {
+            pointer-events: auto;
+        }
+
+        h1 {
+            font-size: 40px;
+            margin: 0 0 10px 0;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            text-shadow: 2px 2px 0px #FF0055, -2px -2px 0px #00E5FF;
+        }
+
+        h2 { font-size: 30px; color: #00FF00; text-shadow: 0 0 10px #00FF00; margin: 5px 0; }
+        h3 { font-size: 22px; color: #FFF; text-shadow: 0 0 8px #FFF; margin: 20px 0 10px 0; border-bottom: 1px solid #555; padding-bottom: 5px; text-transform: uppercase; }
+
+        p { font-size: 16px; opacity: 0.9; font-weight: bold; background: rgba(0,0,0,0.7); padding: 8px; border-radius: 4px; }
+
+        .hidden { display: none !important; }
+
+        /* Buttons */
+        .btn {
+            background: rgba(0,0,0,0.8);
+            border: 2px solid #00E5FF;
+            color: #00E5FF;
+            padding: 10px 20px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            border-radius: 8px;
+        }
+        .btn:hover {
+            background: #00E5FF;
+            color: #000;
+            --glow-color: #00E5FF;
+            animation: hoverGlow 1.5s infinite;
+        }
+        .btn-red {
+            border-color: #FF0055;
+            color: #FF0055;
+        }
+        .btn-red:hover {
+            background: #FF0055;
+            color: #000;
+            --glow-color: #FF0055;
+            animation: hoverGlow 1.5s infinite;
+        }
+
+        .hud-group { display: flex; gap: 20px; }
+
+        #topHud {
+            position: absolute;
+            top: 20px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center; /* Center items vertically */
+            padding: 0 30px;
+            box-sizing: border-box;
+            font-size: 18px;
+            font-weight: bold;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        #worldProgressContainer {
+            height: 10px; /* Thicker */
+            background-color: #333;
+            border-radius: 5px; /* Rounded edges */
+            flex-grow: 1; /* Take up available space */
+            margin: 0 20px; /* Space from HUD groups */
+            overflow: hidden; /* Ensure bar stays within rounded container */
+        }
+
+        #worldProgressBar {
+            width: 0%;
+            height: 100%;
+            background-color: #00E5FF;
+            transition: width 0.5s ease;
+            border-radius: 5px; /* Rounded edges */
+        }
+
+        /* Fullscreen Menu Styles */
+        #shopScreen, #infoScreen, #gameOverScreen, #startScreen, #victoryScreen, #levelScreen {
+            width: 100%;
+            height: 100%;
+            max-width: none;
+            max-height: none;
+            border: none;
+            border-radius: 0;
+            z-index: 20; /* Ensure menus are on top */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Shop Styles */
+        #shopScreen {
+            background: rgba(10, 10, 10, 0.95);
+            padding: 20px;
+            pointer-events: auto;
+            overflow-y: auto;
+            padding-right: 10px; /* Prevent scrollbar overlap */
+        }
+        .shop-grid {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .shop-item {
+            border: 1px solid #333;
+            padding: 15px;
+            width: 100px;
+            cursor: pointer;
+            transition: 0.2s;
+            position: relative;
+            border-radius: 8px;
+        }
+        .shop-item:hover { border-color: #FFF; background: #222; }
+        .shop-item.owned { border-color: #00FF00; }
+        .shop-item.equipped { border-color: #00E5FF; box-shadow: 0 0 10px #00E5FF; }
+        .shop-item.locked { opacity: 0.5; }
+        
+        .price-tag { font-size: 12px; margin-top: 5px; color: #FFFF00; }
+        .item-name { font-size: 14px; font-weight: bold; margin-bottom: 5px; }
+
+        /* Ability Indicator */
+        #shiftIndicator {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 14px;
+            font-weight: bold;
+            color: #555;
+            border: 2px solid #555;
+            padding: 4px 12px;
+            border-radius: 15px;
+            transition: all 0.3s;
+        }
+        #shiftIndicator.ready {
+            color: #FFF;
+            border-color: #FFF;
+            background: rgba(255,255,255,0.1);
+            box-shadow: 0 0 15px #FFF;
+            animation: pulse 1s infinite;
+        }
+        #shiftIndicator.active {
+            color: #000;
+            background: #FFF;
+            box-shadow: 0 0 30px #FFF;
+        }
+
+        #testExitHint {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 14px;
+            font-weight: bold;
+            color: #888;
+            padding: 8px 16px;
+            animation: floatInOut 2s infinite;
+        }
+
+        .blink { animation: blink 1s infinite; }
+        .restart-text { animation: floatInOut 2s infinite; }
+        @keyframes blink {
+            0% { opacity: 1; }
+            50% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+        @keyframes floatInOut {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.2; }
+        }
+        @keyframes hoverGlow {
+            0%, 100% { box-shadow: 0 0 15px var(--glow-color); }
+            50% { box-shadow: 0 0 25px var(--glow-color); }
+        }
+        @keyframes pulse {
+            0% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.1); }
+            100% { transform: translateX(-50%) scale(1); }
+        }
+
+        #warpOverlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, rgba(255,255,255,0) 0%, rgba(255,255,255,0.2) 100%);
+            mix-blend-mode: overlay;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        /* Game Selector Styles */
+        .game-selector {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .game-card {
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #00E5FF;
+            border-radius: 12px;
+            padding: 20px;
+            width: 180px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .game-card:hover {
+            border-color: #00FF00;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+            transform: translateY(-5px);
+        }
+
+        .game-card-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #00E5FF;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .game-card-desc {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 15px;
+            min-height: 30px;
+        }
+
+        .game-card-score {
+            font-size: 11px;
+            color: #FFFF00;
+            margin-bottom: 15px;
+        }
+
+        .game-card .btn {
+            margin: 0;
+            padding: 8px 16px;
+            font-size: 14px;
+        }
